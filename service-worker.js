@@ -24,11 +24,28 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 });
 
-chrome.tabs.onRemoved.addListener(async (tabId, removeInfo) => {
+const tabUrls = new Map();
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (tab.url) {
+    try {
+      tabUrls.set(tabId, new URL(tab.url).hostname.toLowerCase());
+    } catch { /* skip invalid urls */ }
+  }
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const host = tabUrls.get(tabId);
+  tabUrls.delete(tabId);
+  if (!host) return;
+
   const rules = await getRules();
   const tabCloseRules = rules.filter((r) => r.trigger === 'tab_close');
   for (const rule of tabCloseRules) {
-    await cleanByRule(rule);
+    const d = rule.domain.toLowerCase();
+    if (host === d || host === 'www.' + d || host === 'm.' + d || host.endsWith('.' + d)) {
+      await cleanByRule(rule);
+    }
   }
 });
 

@@ -204,6 +204,13 @@ body {
   background: #89b4fa;
 }
 
+.action-btn:disabled,
+.icon-btn:disabled,
+.quick-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .clean-status {
   margin-top: 8px;
   font-size: 12px;

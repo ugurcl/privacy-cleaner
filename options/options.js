@@ -2,12 +2,22 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
 async function send(msg) {
-  return chrome.runtime.sendMessage(msg);
+  try {
+    return await chrome.runtime.sendMessage(msg);
+  } catch {
+    return null;
+  }
 }
 
 function formatTime(ts) {
   if (!ts) return 'Never';
   return new Date(ts).toLocaleString();
+}
+
+function esc(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 // Tab navigation
@@ -25,6 +35,7 @@ $$('.nav-item').forEach((item) => {
 
 async function loadRules() {
   const rules = await send({ action: 'getRules' });
+  if (!rules) return;
   const list = $('#rules-list');
   const empty = $('#rules-empty');
 
@@ -48,21 +59,26 @@ async function loadRules() {
 
     el.innerHTML = `
       <div class="rule-info">
-        <div class="rule-domain">${rule.domain}</div>
+        <div class="rule-domain">${esc(rule.domain)}</div>
         <div class="rule-meta">
-          <span class="rule-tag ${rule.trigger}">${rule.trigger.replace('_', ' ')}</span>
-          <span>${tags.join(', ')}</span>
+          <span class="rule-tag ${esc(rule.trigger)}">${esc(rule.trigger.replace('_', ' '))}</span>
+          <span>${esc(tags.join(', '))}</span>
         </div>
       </div>
       <div class="rule-actions">
-        <button class="rule-btn run" data-id="${rule.id}" title="Run now">&#x25B6;</button>
-        <button class="rule-btn edit" data-id="${rule.id}" title="Edit">&#x270E;</button>
-        <button class="rule-btn delete" data-id="${rule.id}" title="Delete">&#x2715;</button>
+        <button class="rule-btn run" title="Run now">&#x25B6;</button>
+        <button class="rule-btn edit" title="Edit">&#x270E;</button>
+        <button class="rule-btn delete" title="Delete">&#x2715;</button>
       </div>
     `;
 
-    el.querySelector('.run').addEventListener('click', async () => {
+    el.querySelector('.run').addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      e.target.textContent = '...';
       await send({ action: 'cleanByRule', rule });
+      e.target.textContent = '\u25B6';
+      e.target.disabled = false;
+      loadStats();
     });
 
     el.querySelector('.edit').addEventListener('click', () => {
@@ -99,7 +115,12 @@ $('#cancel-rule-btn').addEventListener('click', () => {
 });
 
 $('#save-rule-btn').addEventListener('click', async () => {
-  const domain = $('#rule-domain').value.trim().replace(/^(https?:\/\/)/i, '').replace(/\/+$/, '');
+  const domain = $('#rule-domain').value.trim()
+    .replace(/^(https?:\/\/)/i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/.*$/, '')
+    .replace(/:\d+$/, '')
+    .toLowerCase();
   if (!domain) return;
 
   const rule = {
@@ -124,6 +145,7 @@ $('#save-rule-btn').addEventListener('click', async () => {
 
 async function loadWhitelist() {
   const list = await send({ action: 'getWhitelist' });
+  if (!list) return;
   const container = $('#whitelist-list');
   const empty = $('#whitelist-empty');
 
@@ -139,8 +161,8 @@ async function loadWhitelist() {
     const el = document.createElement('div');
     el.className = 'whitelist-item';
     el.innerHTML = `
-      <span class="whitelist-domain">${domain}</span>
-      <button class="whitelist-remove" data-domain="${domain}">Remove</button>
+      <span class="whitelist-domain">${esc(domain)}</span>
+      <button class="whitelist-remove">Remove</button>
     `;
     el.querySelector('.whitelist-remove').addEventListener('click', async () => {
       await send({ action: 'removeFromWhitelist', domain });
@@ -152,7 +174,12 @@ async function loadWhitelist() {
 
 $('#whitelist-add-btn').addEventListener('click', async () => {
   const input = $('#whitelist-input');
-  const domain = input.value.trim().replace(/^(https?:\/\/)/i, '').replace(/\/+$/, '');
+  const domain = input.value.trim()
+    .replace(/^(https?:\/\/)/i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/.*$/, '')
+    .replace(/:\d+$/, '')
+    .toLowerCase();
   if (!domain) return;
   await send({ action: 'addToWhitelist', domain });
   input.value = '';
@@ -167,6 +194,7 @@ $('#whitelist-input').addEventListener('keydown', (e) => {
 
 async function loadSettings() {
   const settings = await send({ action: 'getSettings' });
+  if (!settings) return;
   $('#set-history').checked = settings.cleanHistory !== false;
   $('#set-cookies').checked = settings.cleanCookies !== false;
   $('#set-cache').checked = settings.cleanCache !== false;
@@ -225,6 +253,7 @@ $('#import-file').addEventListener('change', async (e) => {
 
 async function loadStats() {
   const stats = await send({ action: 'getStats' });
+  if (!stats) return;
   $('#stat-total').textContent = stats.totalCleaned.toLocaleString();
   $('#stat-history').textContent = stats.historyCleaned.toLocaleString();
   $('#stat-cookies').textContent = stats.cookiesCleaned.toLocaleString();
