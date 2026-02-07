@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Cleaner - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">
+        <span>&#x1F6E1;</span> Privacy Cleaner
+      </div>
+      <nav>
+        <a href="#" class="nav-item active" data-tab="rules">&#x1F4CB; Cleanup Rules</a>
+        <a href="#" class="nav-item" data-tab="whitelist">&#x2705; Whitelist</a>
+        <a href="#" class="nav-item" data-tab="settings">&#x2699; Settings</a>
+        <a href="#" class="nav-item" data-tab="stats">&#x1F4CA; Statistics</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <!-- RULES TAB -->
+      <section class="tab active" id="tab-rules">
+        <div class="tab-header">
+          <h2>Cleanup Rules</h2>
+          <button class="primary-btn" id="add-rule-btn">+ Add Rule</button>
+        </div>
+
+        <div class="rule-form" id="rule-form" style="display:none">
+          <input type="hidden" id="rule-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Domain</label>
+              <input type="text" id="rule-domain" placeholder="facebook.com">
+            </div>
+            <div class="form-group">
+              <label>Trigger</label>
+              <select id="rule-trigger">
+                <option value="manual">Manual only</option>
+                <option value="startup">On browser startup</option>
+                <option value="periodic">Periodic</option>
+                <option value="tab_close">On tab close</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Time Range</label>
+              <select id="rule-time-range">
+                <option value="all">All time</option>
+                <option value="1h">Last hour</option>
+                <option value="today">Today</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-checks">
+            <label><input type="checkbox" id="rule-history" checked> History</label>
+            <label><input type="checkbox" id="rule-cookies" checked> Cookies</label>
+            <label><input type="checkbox" id="rule-cache" checked> Cache</label>
+            <label><input type="checkbox" id="rule-storage" checked> Storage</label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" id="save-rule-btn">Save Rule</button>
+            <button class="secondary-btn" id="cancel-rule-btn">Cancel</button>
+          </div>
+        </div>
+
+        <div class="rules-list" id="rules-list">
+          <div class="empty-state" id="rules-empty">No rules yet. Add a rule to get started.</div>
+        </div>
+      </section>
+
+      <!-- WHITELIST TAB -->
+      <section class="tab" id="tab-whitelist">
+        <div class="tab-header">
+          <h2>Whitelist</h2>
+        </div>
+        <p class="tab-desc">Whitelisted domains will never be cleaned, even by rules.</p>
+
+        <div class="whitelist-add">
+          <input type="text" id="whitelist-input" placeholder="Enter domain (e.g. google.com)">
+          <button class="primary-btn" id="whitelist-add-btn">Add</button>
+        </div>
+
+        <div class="whitelist-list" id="whitelist-list">
+          <div class="empty-state" id="whitelist-empty">No whitelisted domains.</div>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section class="tab" id="tab-settings">
+        <div class="tab-header">
+          <h2>Settings</h2>
+        </div>
+
+        <div class="settings-group">
+          <h3>Default Cleanup Options</h3>
+          <label class="setting-row"><input type="checkbox" id="set-history" checked> Clean History</label>
+          <label class="setting-row"><input type="checkbox" id="set-cookies" checked> Clean Cookies</label>
+          <label class="setting-row"><input type="checkbox" id="set-cache" checked> Clean Cache</label>
+          <label class="setting-row"><input type="checkbox" id="set-storage" checked> Clean Storage</label>
+        </div>
+
+        <div class="settings-group">
+          <h3>Periodic Cleanup Interval</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <select id="set-interval">
+                <option value="30">Every 30 minutes</option>
+                <option value="60" selected>Every 1 hour</option>
+                <option value="360">Every 6 hours</option>
+                <option value="720">Every 12 hours</option>
+                <option value="1440">Every 24 hours</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="save-settings-btn">Save Settings</button>
+        <div class="settings-status" id="settings-status"></div>
+
+        <div class="settings-group" style="margin-top:24px">
+          <h3>Data</h3>
+          <div class="form-actions">
+            <button class="secondary-btn" id="export-btn">Export Settings</button>
+            <button class="secondary-btn" id="import-btn">Import Settings</button>
+            <input type="file" id="import-file" accept=".json" style="display:none">
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS TAB -->
+      <section class="tab" id="tab-stats">
+        <div class="tab-header">
+          <h2>Statistics</h2>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-value" id="stat-total">0</div>
+            <div class="stat-card-label">Total Cleaned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value" id="stat-history">0</div>
+            <div class="stat-card-label">History Entries</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value" id="stat-cookies">0</div>
+            <div class="stat-card-label">Cookies</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value" id="stat-storage">0</div>
+            <div class="stat-card-label">Storage Clears</div>
+          </div>
+        </div>
+
+        <div class="stats-info">
+          <div class="stats-info-row">
+            <span>Last cleanup:</span>
+            <span id="stat-last-cleanup">Never</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>
