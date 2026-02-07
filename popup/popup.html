@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <div class="header">
+      <div class="header-title">
+        <span class="header-icon">&#x1F6E1;</span>
+        <h1>Privacy Cleaner</h1>
+      </div>
+      <button class="settings-btn" id="open-settings" title="Settings">&#x2699;</button>
+    </div>
+
+    <div class="search-section">
+      <div class="search-box">
+        <input type="text" id="domain-input" placeholder="Enter domain (e.g. facebook.com)" spellcheck="false">
+        <button id="search-btn" class="icon-btn" title="Search">&#x1F50D;</button>
+      </div>
+      <div class="time-filter">
+        <select id="time-range">
+          <option value="all">All time</option>
+          <option value="1h">Last hour</option>
+          <option value="today">Today</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results" id="results" style="display:none">
+      <div class="result-card">
+        <div class="result-domain" id="result-domain"></div>
+        <div class="result-stats">
+          <div class="stat">
+            <span class="stat-value" id="history-count">0</span>
+            <span class="stat-label">History</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="cookie-count">0</span>
+            <span class="stat-label">Cookies</span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="clean-history" class="action-btn">Clear History</button>
+          <button id="clean-cookies" class="action-btn">Clear Cookies</button>
+          <button id="clean-storage" class="action-btn">Clear Storage</button>
+          <button id="clean-all-domain" class="action-btn accent">Clean All</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="clean-status" id="clean-status"></div>
+
+    <div class="divider"></div>
+
+    <div class="quick-section">
+      <button id="quick-clean" class="quick-btn">
+        <span>&#x26A1;</span> Quick Clean (All Rules)
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="stats-section">
+      <div class="stats-row">
+        <span class="stats-label">Total cleaned</span>
+        <span class="stats-value" id="total-cleaned">0</span>
+      </div>
+      <div class="stats-row">
+        <span class="stats-label">Last cleanup</span>
+        <span class="stats-value" id="last-cleanup">Never</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
